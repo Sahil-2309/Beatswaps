@@ -1,26 +1,39 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import React from 'react'
+import { ThemeProvider, CssBaseline } from '@mui/material'
+import { useSpotifyAuth } from './hooks/useSpotifyAuth'
+import Login from './components/Login'
+import Dashboard from './components/Dashboard'
+import { spotifyTheme } from './theme/theme'
+import { Box, CircularProgress } from '@mui/material'
 
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
+const App: React.FC = () => {
+  const { token, login, logout, isLoading } = useSpotifyAuth()
+
+  if (isLoading) {
+    return (
+      <ThemeProvider theme={spotifyTheme}>
+        <CssBaseline />
+        <Box
+          sx={{
+            minHeight: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            bgcolor: 'background.default',
+          }}
         >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+          <CircularProgress size={60} color='primary' />
+        </Box>
+      </ThemeProvider>
+    )
+  }
+
+  return (
+    <ThemeProvider theme={spotifyTheme}>
+      <CssBaseline />
+      {!token ? <Login onLogin={login} /> : <Dashboard onLogout={logout} />}
+    </ThemeProvider>
+  )
 }
 
-export default App;
+export default App
